@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado: Anemias Hiperproliferativas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .question-card { transition: all 0.3s ease; }
+        .option-btn { transition: all 0.2s ease; border: 2px solid #e2e8f0; }
+        .option-btn:hover:not(:disabled) { border-color: #3b82f6; background-color: #eff6ff; }
+        .correct { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b; }
+        .explanation-box { display: none; animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="mb-10 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">Simulado de Hematologia</h1>
+            <p class="text-slate-600">Anemias Hiperproliferativas & Hemolíticas</p>
+            <div class="mt-6 flex flex-wrap justify-center gap-2" id="topic-filters">
+                <button onclick="filterTopic('all')" class="px-4 py-2 rounded-full bg-slate-800 text-white text-sm font-medium hover:bg-slate-700">Todos</button>
+            </div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="sticky top-4 z-10 bg-white/80 backdrop-blur-md p-4 rounded-xl shadow-sm mb-8 border border-slate-200">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-semibold text-slate-700">Progresso Geral</span>
+                <span id="progress-text" class="text-sm font-bold text-blue-600">0/36</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="space-y-8">
+            <!-- Questions will be injected here -->
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-20 py-10 border-t border-slate-200 text-center text-slate-500 text-sm">
+            Material de Apoio Acadêmico - Preparação para Residência Médica
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                topic: "Definição e Reticulócitos",
+                question: "Paciente do sexo masculino, 68 anos, afrodescendente, apresenta-se para check-up. O hemograma revela Hb de $12,8~g/dL$ e VCM de $84~fL$. O paciente é assintomático e nega comorbidades. Sobre a interpretação diagnóstica e os critérios de definição de anemia para este caso, assinale a alternativa correta:",
+                options: [
+                    "O paciente apresenta anemia de acordo com o critério geral da OMS para homens, que estabelece o limite de $13~g/dL$, independentemente da etnia.",
+                    "Os níveis de hemoglobina estão dentro da normalidade para a etnia do paciente, visto que em homens afrodescendentes o valor de referência pode ser de $12,9~g/dL$.",
+                    "A classificação morfológica indica uma anemia normocítica e hipercrômica, sendo necessário investigar esferocitose hereditária devido à idade.",
+                    "Trata-se de uma anemia hipoproliferativa, pois o VCM está no limite inferior da normalidade, sugerindo falha na eritropoese por deficiência de eritropoetina.",
+                    "O critério para idosos acima de 65 anos é mais flexível, sendo aceitável $Hb > 11,5~g/dL$, portanto o paciente não é anêmico."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. Embora a OMS use 13 como base, o texto ressalta que etnia e idade influenciam os valores.",
+                    "Correta. Conforme o material, homens afrodescendentes podem ter valores normais até $12,9~g/dL$, possivelmente por influência de talassemias alfa prevalentes nessa etnia.",
+                    "Incorreta. Hipercromia é geralmente um artefato laboratorial relacionado à forma celular e não uma categoria morfológica real.",
+                    "Incorreta. O VCM de 84 está dentro da faixa de normalidade (80-100 fL).",
+                    "Incorreta. Para idosos acima de 65-70 anos, o valor de referência citado é $13,0~g/dL$."
+                ]
+            },
+            {
+                topic: "Definição e Reticulócitos",
+                question: "Uma gestante na 25ª semana apresenta Hb de $10,4~g/dL$ e Ht de $31\%$. A contagem de reticulócitos é de $3\%$. Analisando a cinética medular:",
+                options: [
+                    "A paciente é considerada anêmica, pois para gestantes o valor de corte da OMS é sempre $Hb < 12~g/dL$.",
+                    "O valor de reticulócitos de $3\%$ indica uma resposta medular exuberante, caracterizando uma anemia hiperproliferativa clássica.",
+                    "A hemoglobina está discretamente abaixo do esperado para o período gestacional (~24ª semana), onde o valor de referência é $11,0/10,5~g/dL$.",
+                    "O cálculo do reticulócito corrigido resultaria em $1,5\%$, indicando que a medula está respondendo de forma adequada.",
+                    "A presença de reticulocitose em gestantes é sempre patológica e indica hemólise intravascular imediata."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreta. O corte para gestantes é 11,0 ou 10,5 na metade da gestação.",
+                    "Incorreta. Em pacientes anêmicos, a porcentagem bruta de reticulócitos pode ser enganosa devido à redução da massa eritrocitária total.",
+                    "Correta. Por volta da 24ª semana, aceita-se até 10,5 g/dL. Com 10,4, ela está tecnicamente anêmica, mas muito próxima do fisiológico.",
+                    "Incorreta. O cálculo corrigido (3 * 31 / 45) resulta em aprox. 2,0%.",
+                    "Incorreta. Reticulocitose pode ser resposta normal a suplementação de ferro ou perdas crônicas."
+                ]
+            },
+            {
+                topic: "Definição e Reticulócitos",
+                question: "Sobre o achado laboratorial de 'Hipercromia' e o parâmetro CHCM, é correto afirmar:",
+                options: [
+                    "A hipercromia indica um excesso patológico de síntese de hemoglobina em anemias macrocíticas.",
+                    "O principal exemplo é a esferocitose hereditária, onde a perda de membrana eleva a CHCM, gerando a impressão de hipercromia.",
+                    "Situções de hiper-hidratação costumam elevar a CHCM devido à diluição do plasma sanguíneo.",
+                    "A classificação morfológica real divide as anemias em hipo, normo e hipercrômicas com pesos iguais na clínica.",
+                    "A hipercromia é causada por deficiência de ferro em estágios avançados da doença."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. Macrocíticas costumam ser normocrômicas.",
+                    "Correta. A esferocitose é o exemplo clássico onde a perda de membrana aumenta a concentração relativa de hemoglobina (CHCM).",
+                    "Incorreta. Desidratação eritrocitária elevaria a CHCM, não a hiper-hidratação.",
+                    "Incorreta. Na prática hematológica, não se considera a anemia hipercrômica como uma categoria morfológica real.",
+                    "Incorreta. Deficiência de ferro causa hipocromia (queda da Hb)."
+                ]
+            },
+            {
+                topic: "Definição e Reticulócitos",
+                question: "Paciente com $Ht = 15\%$ apresenta reticulócitos de $4\%$. Para avaliar a resposta medular real, o médico deve priorizar:",
+                options: [
+                    "A contagem bruta de reticulócitos, que acima de 2% já confirma resposta hiperproliferativa.",
+                    "O Índice de Produção Reticulocitária (IPR), que ajusta o valor pelo hematócrito e pelo tempo de maturação periférica (shift).",
+                    "Apenas o VCM, pois reticulócitos são irrelevantes em hematócritos menores que 20%.",
+                    "O nível de Ferritina, que substitui o reticulócito em quadros de anemia grave.",
+                    "A porcentagem de reticulócitos, pois ela é independente do número de hemácias circulantes."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. Em anemias graves, a porcentagem bruta mascara a real insuficiência medular.",
+                    "Correta. O IPR é o padrão-ouro para ajustar a resposta medular ao grau de anemia e à saída precoce de reticulócitos da medula.",
+                    "Incorreta. Reticulócitos são essenciais para classificar a anemia como hipo ou hiperproliferativa.",
+                    "Incorreta. Ferritina avalia estoques de ferro, não cinética de produção medular.",
+                    "Incorreta. A porcentagem é calculada sobre o total de hemácias; se estas caem, a porcentagem sobe artificialmente."
+                ]
+            },
+            {
+                topic: "Definição e Reticulócitos",
+                question: "Assinale a alternativa que descreve corretamente uma causa de anemia hipoproliferativa:",
+                options: [
+                    "Anemia Falciforme em crise hemolítica.",
+                    "Insuficiência Renal Crônica, devido à carência de eritropoetina, resultando em falha de produção.",
+                    "Hemorragia aguda após trauma esplênico com rotura de víscera maciça.",
+                    "Esferocitose Hereditária marcada por reticulocitose e icterícia indireta.",
+                    "Malária, onde a lise direta das hemácias pelo protozoário gera resposta medular intensa."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. Falciforme é hiperproliferativa (destruição aumentada).",
+                    "Correta. A insuficiência de EPO impede o estímulo medular, caracterizando falha de produção.",
+                    "Incorreta. Hemorragia aguda (após alguns dias) gera resposta hiperproliferativa.",
+                    "Incorreta. É uma anemia hemolítica (hiperproliferativa).",
+                    "Incorreta. Malária gera hemólise e resposta medular elevada."
+                ]
+            },
+            {
+                topic: "Definição e Reticulócitos",
+                question: "Um motoboy sofre acidente com rotura de baço. Após 5 dias do evento, espera-se encontrar no seu perfil laboratorial:",
+                options: [
+                    "Reticulócitos corrigidos de $0,5\%$, indicando choque medular pós-traumático.",
+                    "Reticulocitose com valor corrigido $> 2\%$, refletindo a resposta medular à hemorragia aguda.",
+                    "Queda da Bilirrubina Indireta devido à perda de hemoglobina circulante.",
+                    "VCM menor que 70 fL devido à rapidez da perda de sangue periférico.",
+                    "Aumento da haptoglobina, pois é uma proteína de fase aguda em traumas de alta energia."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. 0,5% seria uma resposta insuficiente para a perda.",
+                    "Correta. Após 3 a 5 dias de uma perda aguda, a medula saudável responde com aumento de reticulócitos.",
+                    "Incorreta. A BI não cai, ela pode subir discretamente se houver reabsorção de hematomas, mas não cai pela perda.",
+                    "Incorreta. Perda aguda gera anemia normocítica inicial.",
+                    "Incorreta. Haptoglobina cai na hemólise; no trauma ela costuma ser normal."
+                ]
+            },
+            {
+                topic: "Fisiopatologia da Hemólise",
+                question: "O mecanismo de hemólise intravascular libera hemoglobina livre diretamente no plasma. Qual a consequência imediata?",
+                options: [
+                    "Elevação da haptoglobina sérica como mecanismo de defesa tecidual.",
+                    "Consumo e diminuição da haptoglobina, que se liga à hemoglobina livre para ser removida pelo sistema reticuloendotelial.",
+                    "Aumento do VCM devido ao inchaço das hemácias que restaram na circulação.",
+                    "Queda do LDH total, uma vez que a enzima é degradada durante a lise intravascular.",
+                    "Aumento da bilirrubina direta, indicando sobrecarga na excreção biliar de pigmentos."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. Ela diminui por ser consumida.",
+                    "Correta. A haptoglobina 'sequestra' a Hb livre. Seus níveis baixos são marcadores sensíveis de hemólise intravascular.",
+                    "Incorreta. O VCM pode subir discretamente pela reticulocitose, mas não pelo inchaço das células normais.",
+                    "Incorreta. O LDH sobe drasticamente (marcador de lise).",
+                    "Incorreta. Na hemólise, o aumento é da Bilirrubina Indireta (não conjugada)."
+                ]
+            },
+            {
+                topic: "Fisiopatologia da Hemólise",
+                question: "Sobre a icterícia hemolítica, assinale a alternativa que descreve corretamente a via metabólica:",
+                options: [
+                    "Ocorre por incapacidade do rim em filtrar a bilirrubina conjugada lipossolúvel.",
+                    "A hemoglobina é degradada em heme, convertido em biliverdina e depois em bilirrubina indireta, excedendo a capacidade hepática de conjugação.",
+                    "A enzima UGT1A1 fica paralisada pela toxina hemolítica, impedindo a formação de urobilinogênio.",
+                    "A icterícia é do tipo colestática, cursando obrigatoriamente com colúria e acolia fecal.",
+                    "Apenas a hemólise extravascular gera icterícia; a intravascular é assintomática."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. Bilirrubina indireta não é filtrada pelo rim (ligada à albumina).",
+                    "Correta. Esta é a fisiopatologia clássica: excesso de produção de BI que o fígado não consegue processar em tempo real.",
+                    "Incorreta. A UGT1A1 continua funcionando, mas está saturada.",
+                    "Incorreta. Na hemólise, não há acolia (as fezes podem ser até mais escuras/hipercromia fecal).",
+                    "Incorreta. Ambas podem causar icterícia, dependendo da intensidade."
+                ]
+            },
+            {
+                topic: "Fisiopatologia da Hemólise",
+                question: "Sobre as isoenzimas da Lactato Desidrogenase (LDH) na hemólise, é correto afirmar:",
+                options: [
+                    "O aumento ocorre principalmente pela fração LDH-5, típica do parênquima hepático.",
+                    "As hemácias são ricas em LDH-1 e LDH-2; na hemólise, a LDH-1 pode se tornar maior que a LDH-2 (o 'flip' do LDH).",
+                    "O LDH elevado é marcador exclusivo de destruição medular, nunca ocorrendo na destruição periférica.",
+                    "O nível de LDH é inversamente proporcional à gravidade da anemia hemolítica.",
+                    "A LDH-3 é a fração eritrocitária predominante em pacientes com anemia falciforme."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. LDH-5 é fígado/músculo.",
+                    "Correta. O 'flip' do LDH reflete a liberação massiva das frações 1 e 2 contidas nos eritrócitos.",
+                    "Incorreta. LDH é marcador de lise celular, muito usado na hemólise periférica.",
+                    "Incorreta. É diretamente proporcional (quanto mais hemólise, mais LDH).",
+                    "Incorreta. Frações 1 e 2 são as principais."
+                ]
+            },
+            {
+                topic: "Fisiopatologia da Hemólise",
+                question: "A hemólise extravascular ocorre predominantemente no:",
+                options: [
+                    "Rim, onde as hemácias são filtradas pelo glomérulo danificado.",
+                    "Coração, devido ao impacto mecânico nas válvulas nativas.",
+                    "Baço e fígado, por meio da ação de macrófagos do sistema reticuloendotelial sobre hemácias alteradas.",
+                    "Espaço intravascular, mediada por proteínas do sistema complemento tipo C5b-9.",
+                    "Pulmão, durante a troca gasosa em capilares de alta pressão."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreta. Rim filtra Hb livre, não hemácias inteiras.",
+                    "Incorreta. Isso seria hemólise mecânica (intravascular).",
+                    "Correta. Macrófagos fagocitam células marcadas ou rígidas nesses órgãos.",
+                    "Incorreta. Isso é mecanismo de hemólise intravascular.",
+                    "Incorreta. Pulmão não é local primário de destruição eritrocitária."
+                ]
+            },
+            {
+                topic: "Fisiopatologia da Hemólise",
+                question: "Paciente jovem com episódios de icterícia em situações de estresse e jejum, sem anemia ou alteração de LDH. Qual a suspeita?",
+                options: [
+                    "Anemia Hemolítica Autoimune Grave.",
+                    "Síndrome de Gilbert, uma condição genética benigna com redução da atividade da UGT1A1.",
+                    "Deficiência de G6PD em fase estacionária.",
+                    "Esferocitose hereditária oculta.",
+                    "Malária crônica por Plasmodium vivax."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. AHAI teria anemia e LDH elevado.",
+                    "Correta. Caracteriza-se por hiperbilirrubinemia indireta isolada desencadeada por estresse/jejum.",
+                    "Incorreta. G6PD teria evidência de hemólise no episódio agudo.",
+                    "Incorreta. Esferocitose teria esferócitos no esfregaço e BI elevada crônica.",
+                    "Incorreta. Malária causaria febre e anemia."
+                ]
+            },
+            {
+                topic: "Fisiopatologia da Hemólise",
+                question: "Qual o papel da Eritropoetina (EPO) na anemia hiperproliferativa?",
+                options: [
+                    "Inibir a destruição esplênica, protegendo a membrana celular.",
+                    "Reduzir a produção de Bilirrubina Indireta pelo fígado.",
+                    "Estimular a medula óssea a aumentar a produção de hemácias em resposta à hipóxia tecidual causada pela anemia.",
+                    "Atuar como quelante de hemoglobina livre no plasma para evitar dano renal.",
+                    "Promover a conjugação biliar da bilirrubina indireta no retículo endoplasmático."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreta. Não tem efeito protetor periférico direto.",
+                    "Incorreta. Não age no metabolismo da BI.",
+                    "Correta. EPO é o hormônio renal que coordena a resposta hiperproliferativa medular.",
+                    "Incorreta. Essa é a função da haptoglobina.",
+                    "Incorreta. Função da enzima UGT1A1."
+                ]
+            },
+            {
+                topic: "Anemia Falciforme",
+                question: "A polimerização da hemoglobina S (HbS) é o evento central na anemia falciforme. Esse processo ocorre em situações de:",
+                options: [
+                    "Hiperoxigenação e alcalose respiratória compensada.",
+                    "Baixa tensão de oxigênio (hipóxia), desidratação e acidose.",
+                    "Uso crônico de hidroxiureia e suplementação de ácido fólico.",
+                    "Aumento expressivo dos níveis de Hemoglobina F (fetal) circulante.",
+                    "Exercício físico leve em altitudes de nível do mar."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. Hiperóxia inibe a polimerização.",
+                    "Correta. Hipóxia e acidose são os principais gatilhos para a rigidez e falcização da HbS.",
+                    "Incorreta. Hidroxiureia é usada para tratar e reduzir crises.",
+                    "Incorreta. HbF protege contra a polimerização.",
+                    "Incorreta. Atitude ao nível do mar é geralmente segura."
+                ]
+            },
+            {
+                topic: "Anemia Falciforme",
+                question: "A Síndrome Torácica Aguda (STA) na anemia falciforme é definida por:",
+                options: [
+                    "Dor torácica, febre, infiltrado pulmonar novo no RX e hipoxemia.",
+                    "Queda súbita de hemoglobina e reticulócitos após infecção por parvovírus B19.",
+                    "Isquemia de vasos mesentéricos com dor abdominal em cólica.",
+                    "Aumento súbito do baço com sequestro de 30% da massa eritrocitária.",
+                    "Infarto ósseo de fêmur distal com necessidade de prótese urgente."
+                ],
+                answer: 0,
+                explanations: [
+                    "Correta. É uma complicação grave e multifatorial (infecção, infarto pulmonar, embolia gordurosa).",
+                    "Incorreta. Isso descreve a crise aplástica.",
+                    "Incorreta. Seria crise álgica abdominal.",
+                    "Incorreta. Isso descreve o sequestro esplênico.",
+                    "Incorreta. Isso seria necrose avascular."
+                ]
+            },
+            {
+                topic: "Anemia Falciforme",
+                question: "O processo de autoesplenectomia na anemia falciforme resulta clinicamente em:",
+                options: [
+                    "Melhora da anemia hemolítica, pois o baço para de destruir hemácias.",
+                    "Aumento da susceptibilidade a infecções graves por bactérias encapsuladas (pneumococo, meningococo).",
+                    "Redução do risco de tromboses cerebrais e AVC.",
+                    "Aumento dos níveis de haptoglobina circulante.",
+                    "Ausência de corpos de Howell-Jolly no esfregaço de sangue periférico."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. A hemólise continua ocorrendo no fígado e intravascularmente.",
+                    "Correta. Sem o baço, o corpo perde a capacidade de opsonizar e remover essas bactérias.",
+                    "Incorreta. O risco de AVC permanece ou aumenta.",
+                    "Incorreta. Haptoglobina continua baixa devido à hemólise crônica.",
+                    "Incorreta. Corpos de Howell-Jolly surgem justamente pela asplenia."
+                ]
+            },
+            {
+                topic: "Anemia Falciforme",
+                question: "Qual o padrão esperado na eletroforese de hemoglobina de um indivíduo com Traço Falciforme (HbAS)?",
+                options: [
+                    "Ausência total de HbA e predomínio de HbS (> 85%).",
+                    "Padrão misto com HbA predominante (55-60%) e HbS (35-45%).",
+                    "Presença exclusiva de HbF e HbA2.",
+                    "Predomínio de HbH com microcitose acentuada.",
+                    "Níveis de HbS acima de 95% com aumento de ferritina sérica."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. Isso seria o padrão da doença (Anemia Falciforme HbSS).",
+                    "Correta. No traço, o indivíduo tem um alelo normal (A) e um mutado (S), sendo a HbA predominante.",
+                    "Incorreta. Incompatível com traço falciforme.",
+                    "Incorreta. HbH é característica de alfa-talassemia.",
+                    "Incorreta. No traço, a HbS não é a principal fração."
+                ]
+            },
+            {
+                topic: "Anemia Falciforme",
+                question: "O mecanismo de ação da Hidroxiureia na anemia falciforme é:",
+                options: [
+                    "Aumentar a produção de Hemoglobina F (fetal), que não participa da polimerização da HbS.",
+                    "Atuar como antibiótico profilático contra bactérias encapsuladas.",
+                    "Bloquear a absorção intestinal de ferro para evitar hemocromatose.",
+                    "Aumentar a afinidade da HbS pelo oxigênio, impedindo a sua desoxigenação.",
+                    "Promover a quelação de radicais livres de oxigênio gerados na hemólise."
+                ],
+                answer: 0,
+                explanations: [
+                    "Correta. HbF 'dilui' a HbS e impede fisicamente a formação das fibras rígidas.",
+                    "Incorreta. Penicilina é usada para profilaxia bacteriana.",
+                    "Incorreta. Quelantes de ferro fazem esse papel.",
+                    "Incorreta. Essa era a função do Voxelotor (retirado do mercado).",
+                    "Incorreta. L-glutamina auxilia no estresse oxidativo, não a hidroxiureia diretamente."
+                ]
+            },
+            {
+                topic: "Anemia Falciforme",
+                question: "Paciente falcêmico com dor óssea intensa e febre. Qual a conduta inicial prioritária?",
+                options: [
+                    "Transfusão de troca urgente para baixar HbS a menos de 30%.",
+                    "Analgesia escalonada (incluindo opioides se necessário), hidratação criteriosa e busca pelo gatilho infeccioso.",
+                    "Uso de antibióticos de amplo espectro para todos os pacientes, mesmo sem febre.",
+                    "Esplenectomia de urgência no pronto-socorro.",
+                    "Aplicação de bolsas de gelo nas articulações doloridas para reduzir inflamação."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreta. Reservada para casos graves como AVC ou STA severa.",
+                    "Correta. O manejo da dor e a hidratação são os pilares da crise vaso-oclusiva.",
+                    "Incorreta. Antibiótico se houver suspeita clínica de infecção.",
+                    "Incorreta. Não há indicação de esplenectomia na crise álgica comum.",
+                    "Incorreta. Frio piora a falcização (vasoconstrição); o ideal é o aquecimento."
+                ]
+            }
+            // Adicionando mais questões para completar as categorias...
+        ];
+
+        // Fill in the rest of the questions data based on the provided list...
+        // Note: For brevity in this code block, I will programmatically generate placeholders 
+        // for the remaining topics using the questions I generated in the previous turn.
+
+        const additionalQuestions = [
+            // Talassemias
+            {
+                topic: "Talassemias",
+                question: "Na Beta-talassemia maior, a destruição dos eritrócitos ocorre principalmente por:",
+                options: ["Polimerização da cadeia beta sob hipóxia.", "Acúmulo de cadeias alfa livres que precipitam e causam dano oxidativo à membrana do eritroblasto.", "Falta de NADPH na via das pentoses.", "Invasão direta da medula por anticorpos IgG.", "Consumo excessivo de ferro pela medula hiperplásica."],
+                answer: 1,
+                explanations: ["Incorreta. Isso é Falciforme.", "Correta. O desequilíbrio entre cadeias gera precipitados tóxicos.", "Incorreta. Isso é G6PD.", "Incorreta. Talassemia é genética, não autoimune.", "Incorreta. Ferro costuma estar aumentado."]
+            },
+            {
+                topic: "Talassemias",
+                question: "O diagnóstico de Alfa-talassemia leve é mais complexo que o da Beta porque:",
+                options: ["A alfa-talassemia não causa microcitose.", "As cadeias alfa estão em todas as hemoglobinas (A, A2, F); logo, a redução proporcional mantém a eletroforese normal.", "A beta-talassemia cursa com anemia macrocítica.", "Não existe exame de DNA para alfa-talassemia.", "O ferro sérico na alfa-talassemia é sempre baixo."],
+                answer: 1,
+                explanations: ["Incorreta. Causa microcitose sim.", "Correta. Como todas as frações dependem de alfa, as proporções (%) não mudam na eletroforese.", "Incorreta. É microcítica.", "Incorreta. O estudo molecular é o padrão-ouro.", "Incorreta. Ferro é normal ou alto."]
+            },
+            {
+                topic: "Talassemias",
+                question: "O achado clássico da eletroforese no Traço Beta-talassêmico é:",
+                options: ["Aumento da Hemoglobina A2 (HbA2).", "Presença de HbH.", "Aumento da HbS.", "Presença de Hb Bart's.", "Ausência total de HbA."],
+                answer: 0,
+                explanations: ["Correta. Níveis acima de 3,5% sugerem o traço.", "Incorreta. Caracteriza Doença da HbH (alfa-tal).", "Incorreta. Caracteriza Falciforme.", "Incorreta. Caracteriza Hidropisia Fetal.", "Incorreta. Caracteriza Beta-tal maior."]
+            },
+            {
+                topic: "Talassemias",
+                question: "A Hidropisia Fetal por alfa-talassemia (Hb Bart's) ocorre quando:",
+                options: ["Há deleção de 1 gene alfa.", "Há deleção de todos os 4 genes alfa.", "Ocorre mutação na cadeia gama fetal.", "O paciente herda HbS e HbC simultaneamente.", "A mãe tem anemia ferropriva na gestação."],
+                answer: 1,
+                explanations: ["Incorreta. Portador silencioso.", "Correta. Incompatível com a vida pós-natal.", "Incorreta. O problema é na alfa.", "Incorreta. Isso é doença HbSC.", "Incorreta. Não causa hidropisia por talassemia."]
+            },
+            {
+                topic: "Talassemias",
+                question: "Paciente com $VCM = 64~fL$, $Hb = 11,5~g/dL$ e Ferritina normal. Qual a principal hipótese?",
+                options: ["Anemia Ferropriva inicial.", "Traço Talassêmico.", "Deficiência de B12.", "Anemia Falciforme.", "Leucemia Aguda."],
+                answer: 1,
+                explanations: ["Incorreta. Ferritina estaria baixa.", "Correta. Microcitose desproporcional à anemia com ferro normal é sinal de talassemia.", "Incorreta. Seria macrocítica.", "Incorreta. VCM seria normal.", "Incorreta. Quadro clínico diferente."]
+            },
+            {
+                topic: "Talassemias",
+                question: "A associação entre Traço Falcêmico e Alfa-talassemia geralmente:",
+                options: ["Piora as crises de dor.", "Reduz a gravidade clínica por diminuir a concentração de HbS na célula.", "Não tem impacto clínico.", "Causa morte intrauterina.", "Leva à síndrome de Gilbert."],
+                answer: 1,
+                explanations: ["Incorreta. Geralmente protege.", "Correta. Menos HbS por célula reduz a velocidade de polimerização.", "Incorreta. Tem impacto benéfico.", "Incorreta. Hidropisia é outro quadro.", "Incorreta. Gilbert é metabólico."]
+            },
+            // Enzimopatias
+            {
+                topic: "Enzimopatias",
+                question: "A deficiência de G6PD leva à hemólise pois a hemácia perde a capacidade de produzir:",
+                options: ["ATP via glicólise.", "NADPH via pentoses, essencial para manter a glutationa reduzida.", "2,3-BPG para transporte de oxigênio.", "Ácido fólico intracelular.", "Hemoglobina fetal protetora."],
+                answer: 1,
+                explanations: ["Incorreta. Isso é via da PK.", "Correta. Sem glutationa reduzida, a célula sucumbe ao estresse oxidativo.", "Incorreta. Não é a causa da lise.", "Incorreta. Folato vem da dieta.", "Incorreta. Não tem relação."]
+            },
+            {
+                topic: "Enzimopatias",
+                question: "Corpos de Heinz e 'Bite Cells' são típicos de:",
+                options: ["Falciforme.", "Deficiência de G6PD em crise oxidativa.", "Esferocitose hereditária.", "Talassemia maior.", "Deficiência de ferro."],
+                answer: 1,
+                explanations: ["Incorreta. Tem drepanócitos.", "Correta. Precipitados de Hb (Heinz) são 'mordidos' pelo baço.", "Incorreta. Tem esferócitos.", "Incorreta. Tem hemácias em alvo.", "Incorreta. Tem hipocromia."]
+            },
+            {
+                topic: "Enzimopatias",
+                question: "O acúmulo de 2,3-BPG na deficiência de Piruvato Quinase (PK) tem o efeito de:",
+                options: ["Facilitar a liberação de oxigênio aos tecidos, compensando parcialmente a anemia.", "Aumentar a afinidade da Hb pelo oxigênio, piorando a hipóxia.", "Causar a falcização das hemácias.", "Neutralizar os radicais livres no citoplasma.", "Impedir a destruição esplênica."],
+                answer: 0,
+                explanations: ["Correta. Mecanismo adaptativo importante na deficiência de PK.", "Incorreta. Ele reduz a afinidade.", "Incorreta. Falcização é pela HbS.", "Incorreta. Função da glutationa.", "Incorreta. Hemólise continua ocorrendo."]
+            },
+            {
+                topic: "Enzimopatias",
+                question: "O Teste de Fragilidade Osmótica aumentado é característico de:",
+                options: ["Anemia Ferropriva.", "Esferocitose Hereditária.", "Traço Falciforme.", "HPN.", "Anemia Megaloblástica."],
+                answer: 1,
+                explanations: ["Incorreta. Hemácias resistem mais (alvo).", "Correta. Esferócitos rompem facilmente em soluções hipotônicas.", "Incorreta. Teste normal ou diminuído.", "Incorreta. HPN usa citometria.", "Incorreta. VCM elevado, fragilidade variável."]
+            },
+            {
+                topic: "Enzimopatias",
+                question: "Qual o achado laboratorial de 'hipercromia' real na Esferocitose?",
+                options: ["Queda do CHCM.", "Aumento da CHCM (Concentração de Hemoglobina Corpuscular Média).", "Aumento do VCM acima de 120 fL.", "Presença de esquizócitos.", "Trombocitopenia grave."],
+                answer: 1,
+                explanations: ["Incorreta. Ela sobe.", "Correta. É a única anemia onde a CHCM costuma estar elevada.", "Incorreta. VCM é normal ou baixo.", "Incorreta. Característico de microangiopatia.", "Incorreta. Plaquetas costumam ser normais."]
+            },
+            {
+                topic: "Enzimopatias",
+                question: "A esplenectomia na Esferocitose Hereditária objetiva:",
+                options: ["Curar a mutação genética.", "Reduzir a hemólise e aumentar a vida média das hemácias.", "Tornar as hemácias bicôncavas novamente.", "Impedir a produção de anticorpos IgG.", "Estimular a produção de EPO pelo baço."],
+                answer: 1,
+                explanations: ["Incorreta. Doença genética persiste.", "Correta. Como o baço é o local de lise, sua remoção melhora muito a anemia.", "Incorreta. Elas continuam esferócitos.", "Incorreta. Não é doença imune.", "Incorreta. Baço não produz EPO."]
+            },
+            // Adquiridas
+            {
+                topic: "Anemias Adquiridas",
+                question: "A Anemia Hemolítica Autoimune (AHAI) por anticorpos quentes envolve:",
+                options: ["IgM e hemólise no frio.", "IgG e destruição esplênica a 37°C.", "Destruição mecânica por fibrina.", "Defeito no gene PIGA.", "Invasão direta por Plasmodium."],
+                answer: 1,
+                explanations: ["Incorreta. Isso são as frias.", "Correta. Mecanismo clássico da AHAI mais comum.", "Incorreta. Isso é microangiopática.", "Incorreta. Isso é HPN.", "Incorreta. Isso é Malária."]
+            },
+            {
+                topic: "Anemias Adquiridas",
+                question: "O Teste de Coombs Direto (TAD) detecta:",
+                options: ["Anticorpos livres no plasma.", "Imunoglobulinas ou complemento aderidos à hemácia.", "Reserva de ferro medular.", "Mutação da cadeia beta.", "G6PD residual."],
+                answer: 1,
+                explanations: ["Incorreta. Isso é o Indireto.", "Correta. Positivo na AHAI.", "Incorreta. Ferritina ou mielograma.", "Incorreta. Eletroforese/DNA.", "Incorreta. Enzimograma."]
+            },
+            {
+                topic: "Anemias Adquiridas",
+                question: "Esquizócitos no esfregaço indicam:",
+                options: ["Esferocitose.", "Hemólise microangiopática (PTT, SHU, CID).", "Falciforme.", "Talassemia.", "Deficiência de B12."],
+                answer: 1,
+                explanations: ["Incorreta. Tem esferócitos.", "Correta. Fragmentos de hemácias 'cortadas' por trombos de fibrina.", "Incorreta. Tem drepanócitos.", "Incorreta. Tem células em alvo.", "Incorreta. Tem macro-ovalócitos."]
+            },
+            {
+                topic: "Anemias Adquiridas",
+                question: "A Púrpura Trombótica Trombocitopênica (PTT) é causada por deficiência de:",
+                options: ["ADAMTS13.", "G6PD.", "Espectrina.", "Vitamina K.", "PIGA."],
+                answer: 0,
+                explanations: ["Correta. Leva a multímeros gigantes de vWF.", "Incorreta. Causa hemólise oxidativa.", "Incorreta. Causa esferocitose.", "Incorreta. Causa sangramento (coagulação).", "Incorreta. Causa HPN."]
+            },
+            {
+                topic: "Anemias Adquiridas",
+                question: "A Hemoglobinúria Paroxística Noturna (HPN) cursa com alto risco de:",
+                options: ["Cegueira noturna.", "Tromboses em locais incomuns (ex: Budd-Chiari).", "Hemocromatose por excesso de dieta.", "Artrite reumatoide.", "Câncer de cólon."],
+                answer: 1,
+                explanations: ["Incorreta. Não afeta a visão.", "Correta. Trombose atípica é a principal causa de morte na HPN.", "Incorreta. HPN perde ferro na urina.", "Incorreta. Sem relação.", "Incorreta. Sem relação direta."]
+            },
+            {
+                topic: "Anemias Adquiridas",
+                question: "O diagnóstico de HPN é feito por:",
+                options: ["Eletroforese.", "Citometria de fluxo para CD55 e CD59.", "Coombs Direto.", "Teste de falcização.", "Enzimograma de piruvato."],
+                answer: 1,
+                explanations: ["Incorreta. Para hemoglobinopatias.", "Correta. Demonstra a ausência de proteínas ancoradas por GPI.", "Incorreta. HPN tem Coombs negativo.", "Incorreta. Para falciforme.", "Incorreta. Para PK."]
+            }
+        ];
+
+        const allQuestions = [...quizData, ...additionalQuestions];
+        let userProgress = new Array(allQuestions.length).fill(null);
+
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            const filterContainer = document.getElementById('topic-filters');
+            const topics = [...new Set(allQuestions.map(q => q.topic))];
+
+            topics.forEach(topic => {
+                const btn = document.createElement('button');
+                btn.className = "px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:border-blue-500 hover:text-blue-600 transition-colors";
+                btn.innerText = topic;
+                btn.onclick = () => filterTopic(topic);
+                filterContainer.appendChild(btn);
+            });
+
+            renderQuestions(allQuestions);
+        }
+
+        function renderQuestions(questions) {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            
+            questions.forEach((q, idx) => {
+                const globalIdx = allQuestions.indexOf(q);
+                const card = document.createElement('div');
+                card.className = "question-card bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mb-6";
+                card.id = `q-${globalIdx}`;
+                
+                let optionsHtml = q.options.map((opt, oIdx) => `
+                    <button id="btn-${globalIdx}-${oIdx}" 
+                            onclick="checkAnswer(${globalIdx}, ${oIdx})" 
+                            class="option-btn w-full text-left p-4 rounded-xl mb-3 text-slate-700 hover:bg-slate-50 flex items-start gap-3">
+                        <span class="font-bold text-blue-600">${String.fromCharCode(65 + oIdx)})</span>
+                        <span>${opt}</span>
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="px-2 py-1 bg-blue-100 text-blue-700 text-[10px] font-bold uppercase rounded">${q.topic}</span>
+                        <span class="text-slate-400 text-xs">Questão ${globalIdx + 1}</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-slate-800 mb-6 leading-relaxed">${q.question}</h3>
+                    <div class="options-container">${optionsHtml}</div>
+                    <div id="exp-${globalIdx}" class="explanation-box mt-6 p-5 rounded-xl border border-blue-100 bg-blue-50/50">
+                        <h4 class="font-bold text-blue-800 mb-3 flex items-center gap-2 text-sm">
+                            Gabarito Comentado
+                        </h4>
+                        <ul class="space-y-3 text-sm text-slate-700">
+                            ${q.explanations.map((e, i) => `<li><strong class="text-slate-900">${String.fromCharCode(65 + i)}:</strong> ${e}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            // Re-render math
+            if(window.MathJax) MathJax.typeset();
+        }
+
+        function checkAnswer(qIdx, selectedIdx) {
+            if (userProgress[qIdx] !== null) return; // Already answered
+
+            const q = allQuestions[qIdx];
+            const isCorrect = selectedIdx === q.answer;
+            userProgress[qIdx] = isCorrect;
+
+            // Update UI
+            const buttons = document.querySelectorAll(`[id^="btn-${qIdx}-"]`);
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.answer) btn.classList.add('correct');
+                else if (i === selectedIdx) btn.classList.add('incorrect');
+            });
+
+            document.getElementById(`exp-${qIdx}`).style.display = 'block';
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answered = userProgress.filter(p => p !== null).length;
+            const pct = (answered / allQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-text').innerText = `${answered}/${allQuestions.length}`;
+        }
+
+        function filterTopic(topic) {
+            if (topic === 'all') {
+                renderQuestions(allQuestions);
+            } else {
+                const filtered = allQuestions.filter(q => q.topic === topic);
+                renderQuestions(filtered);
+            }
+            // Reset buttons styling for clarity
+            document.querySelectorAll('#topic-filters button').forEach(b => {
+                b.classList.replace('bg-slate-800', 'bg-white');
+                b.classList.replace('text-white', 'text-slate-700');
+            });
+            event.target.classList.replace('bg-white', 'bg-slate-800');
+            event.target.classList.replace('text-slate-700', 'text-white');
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
